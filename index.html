@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#050508">
+<title>Doğum günün kutlu olsun sevgilim! 🖤</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Space+Mono:ital@0;1&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #050508;
+    --deep: #0a0a12;
+    --neon-pink: #ff2d78;
+    --neon-blue: #00f0ff;
+    --neon-purple: #bf5fff;
+    --neon-gold: #ffd700;
+    --text: #e8e8f0;
+    --text-dim: #8888aa;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'Cormorant Garamond', serif;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  /* ── STARS CANVAS ── */
+  #stars-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    z-index: 1;
+    padding: 2rem;
+  }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.1rem, 3.5vw, 1.8rem);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--neon-gold);
+    text-shadow: 0 0 20px rgba(255,215,0,0.4);
+    letter-spacing: 0.05em;
+    margin-bottom: 1rem;
+    opacity: 0;
+    animation: fadeUp 1s 0.1s forwards;
+    text-align: center;
+    padding: 0 1rem;
+  }
+
+  .hero-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    color: var(--neon-pink);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 1s 0.3s forwards;
+  }
+
+  .hero-name {
+    font-size: clamp(1.6rem, 4.5vw, 3.8rem);
+    font-weight: 300;
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+    background: linear-gradient(135deg, #fff 0%, var(--neon-pink) 40%, var(--neon-blue) 80%, #fff 100%);
+    background-size: 300% 300%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: gradientShift 5s ease infinite, fadeUp 1s 0.5s both;
+    max-width: 700px;
+    text-align: center;
+  }
+
+  .age-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(0.9rem, 2vw, 1.15rem);
+    letter-spacing: 0.05em;
+    color: var(--neon-gold);
+    text-shadow: 0 0 15px rgba(255,215,0,0.35);
+    margin-top: 0.8rem;
+    display: block;
+  }
+
+  .hero-sub {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.1rem, 2.8vw, 1.8rem);
+    font-style: italic;
+    font-weight: 700;
+    background: linear-gradient(90deg, #ff2d78, #bf5fff, #00f0ff, #ff2d78);
+    background-size: 300% 300%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: fadeUp 1s 0.8s forwards, gradientShift 4s ease infinite;
+    margin-top: 1.5rem;
+    letter-spacing: 0.05em;
+    opacity: 0;
+  }
+
+  .hero-age {
+    margin-top: 2.5rem;
+    opacity: 0;
+    animation: fadeUp 1s 1s forwards;
+  }
+
+  .age-number {
+    font-size: clamp(5rem, 18vw, 14rem);
+    font-weight: 300;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--neon-blue);
+    text-shadow: 0 0 40px rgba(0,240,255,0.3);
+    letter-spacing: -0.05em;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.4em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeUp 1s 1.5s forwards, pulse 2s 2.5s infinite;
+  }
+
+  /* ── COUNTDOWN ── */
+  .section {
+    position: relative;
+    z-index: 1;
+    padding: 6rem 2rem;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.5em;
+    color: var(--neon-pink);
+    text-transform: uppercase;
+    margin-bottom: 3rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, var(--neon-pink), transparent);
+  }
+
+  .countdown-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    text-align: center;
+  }
+
+  .countdown-item {
+    padding: 2rem 1rem;
+    border: 1px solid rgba(255,45,120,0.2);
+    background: rgba(255,45,120,0.03);
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+
+  .countdown-item::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,45,120,0.05), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .countdown-item:hover { border-color: var(--neon-pink); }
+  .countdown-item:hover::before { opacity: 1; }
+
+  .countdown-num {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 300;
+    color: var(--neon-pink);
+    text-shadow: 0 0 30px rgba(255,45,120,0.5);
+    display: block;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .countdown-unit {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.5rem;
+    letter-spacing: 0.3em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-top: 0.5rem;
+    display: block;
+  }
+
+  /* ── MESSAGE ── */
+  .message-section {
+    position: relative;
+    z-index: 1;
+    padding: 6rem 2rem;
+    background: linear-gradient(180deg, transparent, rgba(191,95,255,0.04), transparent);
+  }
+
+  .message-inner {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  .message-quote {
+    font-size: clamp(1.1rem, 2.2vw, 1.5rem);
+    line-height: 1.9;
+    font-style: italic;
+    font-weight: 300;
+    color: var(--text);
+    position: relative;
+    padding: 3rem;
+    border-left: 2px solid var(--neon-purple);
+    background: rgba(191,95,255,0.04);
+  }
+
+  .message-quote::before {
+    content: '"';
+    font-size: 8rem;
+    color: var(--neon-purple);
+    opacity: 0.15;
+    position: absolute;
+    top: -1rem;
+    left: 1.5rem;
+    line-height: 1;
+    font-style: normal;
+  }
+
+  .message-sig {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.4em;
+    color: var(--neon-purple);
+    text-align: right;
+    margin-top: 2rem;
+    padding-right: 3rem;
+  }
+
+  /* ── GALLERY ── */
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+  }
+
+  .gallery-item {
+    aspect-ratio: 1;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .gallery-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(30%) brightness(0.85);
+    transition: all 0.5s ease;
+  }
+
+  .gallery-item:hover img {
+    filter: grayscale(0%) brightness(1);
+    transform: scale(1.05);
+  }
+
+  .gallery-item::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid transparent;
+    transition: border-color 0.3s;
+  }
+
+  .gallery-item:hover::after {
+    border-color: var(--neon-pink);
+    box-shadow: inset 0 0 20px rgba(255,45,120,0.15);
+  }
+
+  .gallery-placeholder {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #0d0d1a, #1a0d2e);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 1px dashed rgba(191,95,255,0.3);
+    color: var(--text-dim);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    text-align: center;
+    padding: 1rem;
+    transition: all 0.3s;
+  }
+
+  .gallery-placeholder:hover {
+    border-color: var(--neon-purple);
+    background: linear-gradient(135deg, #100d1a, #1f0d35);
+  }
+
+  .gallery-placeholder .ph-icon {
+    font-size: 1.8rem;
+    opacity: 0.4;
+  }
+
+  /* ── MUSIC ── */
+  .music-section {
+    position: relative;
+    z-index: 1;
+    padding: 6rem 2rem;
+  }
+
+  .music-inner {
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .music-player {
+    background: rgba(10,10,20,0.8);
+    border: 1px solid rgba(0,240,255,0.15);
+    padding: 2.5rem;
+    position: relative;
+  }
+
+  .music-player::before {
+    content: '';
+    position: absolute;
+    top: -1px; left: 10%;
+    width: 80%; height: 1px;
+    background: linear-gradient(to right, transparent, var(--neon-blue), transparent);
+  }
+
+  .music-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.4em;
+    color: var(--neon-blue);
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+  }
+
+  .track-list { list-style: none; }
+
+  .track-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    cursor: pointer;
+    transition: all 0.2s;
+    group: true;
+  }
+
+  .track-item:last-child { border-bottom: none; }
+
+  .track-item:hover { padding-left: 0.5rem; }
+
+  .track-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--text-dim);
+    width: 1.5rem;
+    flex-shrink: 0;
+  }
+
+  .track-item:hover .track-num { color: var(--neon-blue); }
+
+  .track-info { flex: 1; }
+
+  .track-name {
+    font-size: 1rem;
+    color: var(--text);
+    display: block;
+    transition: color 0.2s;
+  }
+
+  .track-item:hover .track-name { color: var(--neon-blue); }
+
+  .track-artist {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    font-style: italic;
+    display: block;
+    margin-top: 0.1rem;
+  }
+
+  .track-dur {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--text-dim);
+  }
+
+  .add-track-btn {
+    width: 100%;
+    margin-top: 1.5rem;
+    padding: 0.8rem;
+    background: transparent;
+    border: 1px dashed rgba(0,240,255,0.3);
+    color: var(--neon-blue);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .add-track-btn:hover {
+    background: rgba(0,240,255,0.05);
+    border-color: var(--neon-blue);
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 4rem 2rem 6rem;
+  }
+
+  .footer-heart {
+    font-size: 2rem;
+    display: inline-block;
+    animation: heartbeat 1.5s ease-in-out infinite;
+  }
+
+  .footer-text {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.5em;
+    color: var(--text-dim);
+    margin-top: 1rem;
+    text-transform: uppercase;
+  }
+
+  /* ── FILMSTRIP ── */
+  .filmstrip-wrap {
+    overflow: hidden;
+    background: #0a0a0a;
+    border: 2px solid #1a1a2e;
+    position: relative;
+    user-select: none;
+  }
+
+  .filmstrip-holes {
+    display: flex;
+    gap: 0;
+    background: #0a0a0a;
+    padding: 4px 0;
+    justify-content: space-around;
+  }
+
+  .filmstrip-holes span {
+    width: 18px;
+    height: 12px;
+    background: #050508;
+    border: 1px solid #222;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .filmstrip-track {
+    display: flex;
+    gap: 6px;
+    padding: 6px;
+    animation: filmScroll 20s linear infinite;
+    width: max-content;
+  }
+
+  .filmstrip-track:hover { animation-play-state: paused; }
+
+  .filmstrip-item {
+    flex-shrink: 0;
+    width: 200px;
+    height: 260px;
+    overflow: hidden;
+    border: 2px solid #1a1a2e;
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+
+  .filmstrip-item:hover {
+    border-color: var(--neon-pink);
+    box-shadow: 0 0 20px rgba(255,45,120,0.3);
+    transform: scale(1.03);
+  }
+
+  .filmstrip-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(20%) brightness(0.9);
+    transition: all 0.4s;
+  }
+
+  .filmstrip-item:hover img {
+    filter: grayscale(0%) brightness(1);
+  }
+
+  @keyframes filmScroll {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* ── LOVE LIST ── */
+  .love-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .love-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.5rem;
+    padding: 1.4rem 0;
+    border-bottom: 1px solid rgba(255,45,120,0.08);
+    transition: padding-left 0.3s;
+  }
+
+  .love-item:last-child { border-bottom: none; }
+  .love-item:hover { padding-left: 0.5rem; }
+
+  .love-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    color: var(--neon-pink);
+    letter-spacing: 0.2em;
+    flex-shrink: 0;
+    margin-top: 0.35rem;
+    text-shadow: 0 0 10px rgba(255,45,120,0.4);
+  }
+
+  .love-text {
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    font-style: italic;
+    font-weight: 300;
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  .love-item:hover .love-text { color: #fff; }
+
+  /* ── CAKE ── */
+  .cake-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    filter: drop-shadow(0 0 12px rgba(255,45,120,0.4));
+    animation: float 3s ease-in-out infinite;
+  }
+
+  .flame {
+    transform-origin: center bottom;
+    animation: flicker 0.6s ease-in-out infinite alternate;
+  }
+
+  .f1 { animation-delay: 0s; }
+  .f2 { animation-delay: 0.2s; }
+  .f3 { animation-delay: 0.4s; }
+  .f1-inner, .f2-inner, .f3-inner {
+    animation: flicker 0.4s ease-in-out infinite alternate;
+  }
+  .f1-inner { animation-delay: 0.1s; }
+  .f2-inner { animation-delay: 0.3s; }
+  .f3-inner { animation-delay: 0.05s; }
+
+  @keyframes flicker {
+    0%   { transform: scaleX(1)   scaleY(1)   translateY(0); opacity: 1; }
+    50%  { transform: scaleX(0.8) scaleY(1.1) translateY(-1px); opacity: 0.9; }
+    100% { transform: scaleX(1.1) scaleY(0.9) translateY(1px); opacity: 1; }
+  }
+
+  /* ── LOVE CARDS ── */
+  .love-cards-wrap {
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .love-card-single {
+    position: relative;
+    background: rgba(10,10,20,0.9);
+    border: 1px solid rgba(255,45,120,0.3);
+    padding: 3rem 2.5rem 3.5rem;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    box-shadow: 0 0 30px rgba(255,45,120,0.08);
+  }
+
+  .lc-counter {
+    position: absolute;
+    top: 1rem; right: 1.2rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    color: var(--text-dim);
+    letter-spacing: 0.2em;
+  }
+
+  .lc-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--neon-pink);
+    letter-spacing: 0.3em;
+    margin-bottom: 1rem;
+    text-shadow: 0 0 10px rgba(255,45,120,0.4);
+  }
+
+  .lc-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1.1rem, 2.2vw, 1.4rem);
+    color: var(--text);
+    line-height: 1.7;
+  }
+
+  .lc-btn {
+    position: absolute;
+    bottom: 1rem;
+    background: transparent;
+    border: 1px solid rgba(255,45,120,0.3);
+    color: var(--neon-pink);
+    font-size: 1rem;
+    padding: 0.4rem 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .lc-btn:first-of-type { left: 1rem; }
+  .lc-btn-next { right: 1rem; left: auto; }
+  .lc-btn:hover { background: rgba(255,45,120,0.1); border-color: var(--neon-pink); }
+
+  .lc-text.flip-out {
+    animation: cardFlipOut 0.2s ease forwards;
+  }
+  .lc-text.flip-in {
+    animation: cardFlipIn 0.2s ease forwards;
+  }
+
+  @keyframes cardFlipOut {
+    to { opacity: 0; transform: translateY(-10px); }
+  }
+  @keyframes cardFlipIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── NEON DIVIDER ── */
+  .neon-divider {
+    position: relative;
+    z-index: 1;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--neon-pink), var(--neon-purple), var(--neon-blue), transparent);
+    opacity: 0.3;
+    margin: 0 2rem;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes gradientShift {
+    0%,100% { background-position: 0% 50%; }
+    50%     { background-position: 100% 50%; }
+  }
+
+  @keyframes pulse {
+    0%,100% { opacity: 0.4; }
+    50%     { opacity: 1; }
+  }
+
+  @keyframes heartbeat {
+    0%,100% { transform: scale(1); }
+    14%     { transform: scale(1.15); }
+    28%     { transform: scale(1); }
+    42%     { transform: scale(1.1); }
+    70%     { transform: scale(1); }
+  }
+
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50%     { transform: translateY(-8px); }
+  }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ── MODAL ── */
+  .modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(5,5,8,0.95);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .modal.active { display: flex; }
+
+  .modal img {
+    max-width: 90vw;
+    max-height: 90vh;
+    object-fit: contain;
+    box-shadow: 0 0 60px rgba(255,45,120,0.3);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .countdown-grid { grid-template-columns: repeat(2, 1fr); }
+    .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+    .message-quote { padding: 2rem 1.5rem; font-size: 1rem; }
+    .section { padding: 4rem 1.2rem; }
+    .message-section { padding: 4rem 1.2rem; }
+    .music-section { padding: 4rem 1.2rem; }
+    .music-player { padding: 1.8rem 1.2rem; }
+    body { cursor: default; }
+    .track-item { padding: 0.9rem 0; }
+    .countdown-item { padding: 1.5rem 0.5rem; }
+    .hero { padding: 1.5rem 1rem; }
+    .age-number { font-size: clamp(4rem, 22vw, 9rem); }
+  }
+
+  @media (max-width: 380px) {
+    .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+    .hero-title { font-size: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stars-canvas"></canvas>
+
+<!-- KARŞILAMA EKRANI -->
+<div id="welcome-overlay" style="
+  position:fixed;inset:0;z-index:200;
+  background:#050508;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  cursor:pointer;
+  transition: opacity 1s ease;
+  overflow:hidden;
+">
+  <canvas id="overlay-stars" style="position:absolute;inset:0;pointer-events:none;"></canvas>
+  <div style="text-align:center;padding:2rem;pointer-events:none;position:relative;z-index:1;">
+    <div style="margin-bottom:1rem;">
+      <canvas id="galaxy-canvas" width="120" height="120" style="display:block;margin:0 auto;"></canvas>
+    </div>
+    <p style="font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(1.3rem,4vw,2.4rem);color:#ff2d78;text-shadow:0 0 20px rgba(255,45,120,0.5);margin-bottom:1.5rem;line-height:1.6;font-weight:700;letter-spacing:0.03em;">İyi ki doğdun!</p>
+    <p style="font-family:'Space Mono',monospace;font-size:0.6rem;letter-spacing:0.4em;color:#8888aa;text-transform:uppercase;animation:pulse 2s infinite;">✦ İLERLEMEK İÇİN DOKUN ✦</p>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <p class="hero-title">⛧°. ⋆༺DOĞUM GÜNÜN KUTLU OLSUN SEVGİLİM༻⋆. °⛧</p>
+  <p class="hero-sub">Evrenin en güzel tesadüfü</p>
+  <div class="hero-age">
+    <div style="display:flex;align-items:center;justify-content:center;">
+      <span class="age-number">26</span>
+    </div>
+    <span class="age-label">⋆˙⟡ ⋆.˚ ⊹₊⟡ ⋆YENİ YAŞIN SANA UĞUR GETİRSİN BALIMMM⋆˙⟡ ⋆.˚ ⊹₊⟡ ⋆</span>
+    <div class="cake-wrap" style="margin-top:1.5rem;">
+      <svg class="cake-svg" viewBox="0 0 90 110" xmlns="http://www.w3.org/2000/svg" width="90" height="110">
+        <!-- Mumlar -->
+        <rect x="25" y="18" width="5" height="18" rx="2" fill="#bf5fff"/>
+        <rect x="43" y="12" width="5" height="24" rx="2" fill="#ff2d78"/>
+        <rect x="61" y="18" width="5" height="18" rx="2" fill="#00f0ff"/>
+        <!-- Alev 1 -->
+        <ellipse class="flame f1" cx="27.5" cy="15" rx="4" ry="6" fill="#ffd700"/>
+        <ellipse class="flame f1-inner" cx="27.5" cy="16" rx="2" ry="3.5" fill="#ff8c00"/>
+        <!-- Alev 2 -->
+        <ellipse class="flame f2" cx="45.5" cy="9" rx="4" ry="6" fill="#ffd700"/>
+        <ellipse class="flame f2-inner" cx="45.5" cy="10" rx="2" ry="3.5" fill="#ff8c00"/>
+        <!-- Alev 3 -->
+        <ellipse class="flame f3" cx="63.5" cy="15" rx="4" ry="6" fill="#ffd700"/>
+        <ellipse class="flame f3-inner" cx="63.5" cy="16" rx="2" ry="3.5" fill="#ff8c00"/>
+        <!-- Pasta katmanı 1 (üst) -->
+        <rect x="15" y="36" width="62" height="22" rx="4" fill="#1a0a2e"/>
+        <rect x="15" y="36" width="62" height="4" rx="2" fill="#bf5fff" opacity="0.6"/>
+        <!-- Pasta katmanı 2 (alt) -->
+        <rect x="10" y="58" width="72" height="28" rx="4" fill="#0d0820"/>
+        <rect x="10" y="58" width="72" height="4" rx="2" fill="#ff2d78" opacity="0.6"/>
+        <!-- Süsler üst kat -->
+        <circle cx="30" cy="50" r="3" fill="#ff2d78" opacity="0.8"/>
+        <circle cx="45" cy="47" r="3" fill="#00f0ff" opacity="0.8"/>
+        <circle cx="60" cy="50" r="3" fill="#ffd700" opacity="0.8"/>
+        <!-- Süsler alt kat -->
+        <circle cx="25" cy="74" r="3.5" fill="#bf5fff" opacity="0.8"/>
+        <circle cx="38" cy="78" r="3" fill="#ff2d78" opacity="0.8"/>
+        <circle cx="52" cy="74" r="3.5" fill="#00f0ff" opacity="0.8"/>
+        <circle cx="65" cy="78" r="3" fill="#ffd700" opacity="0.8"/>
+        <!-- Tabak -->
+        <ellipse cx="46" cy="88" rx="40" ry="5" fill="#1a1a2e"/>
+        <ellipse cx="46" cy="87" rx="38" ry="3.5" fill="#2a2a4e"/>
+        <!-- Parıltılar -->
+        <text x="5" y="35" font-size="8" opacity="0.7">✨</text>
+        <text x="74" y="35" font-size="8" opacity="0.7">✨</text>
+      </svg>
+    </div>
+  </div>
+  <span class="scroll-hint">↓ aşağı kaydır</span>
+</section>
+
+<!-- MESSAGE -->
+<section class="message-section reveal">
+  <div class="message-inner">
+    <p class="section-label">Atomların Sırrı</p>
+    <blockquote class="message-quote">
+      Birbirimizi sonsuzluktan beri tanıdığımıza inanıyorum. Nasıl biliyor musun? Büyük patlama olduğunda evrendeki bir araya gelip sıkışmış bütün atomlar tek noktadan dışarıya doğru patladı. Benim atomlarım ve senin atomların kesinlikle birlikteydi. Kim bilir, 13.7 milyar yıl içinde kaç defa daha bir araya gelmişlerdir. Benim atomlarım senin atomlarını tanıyor. Atomlarım atomlarını hep sevdi.
+    </blockquote>
+    <p class="message-sig">— Seninle her evrende ✦</p>
+  </div>
+</section>
+
+<div class="neon-divider"></div>
+
+<!-- GALLERY -->
+<section class="section reveal">
+  <p class="section-label">Bazı Küçük Anlar</p>
+  <div class="filmstrip-wrap">
+    <div class="filmstrip-holes top">
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div class="filmstrip-track" id="filmstrip">
+      <div class="filmstrip-item"><img src="photo1.jpeg" alt="Barış"></div>
+      <div class="filmstrip-item"><img src="photo2.jpeg" alt="Barış"></div>
+      <div class="filmstrip-item"><img src="photo3.jpeg" alt="Barış"></div>
+      <div class="filmstrip-item"><img src="photo4.jpeg" alt="Barış"></div>
+      <div class="filmstrip-item"><img src="photo5.jpeg" alt="Barış"></div>
+      <div class="filmstrip-item"><img src="photo6.jpeg" alt="Barış"></div>
+      <div class="filmstrip-item"><img src="photo7.jpeg" alt="Barış"></div>
+      <div class="filmstrip-item"><img src="photo8.jpeg" alt="Barış"></div>
+      <!-- Döngü için tekrar -->
+      <div class="filmstrip-item"><img src="photo1.jpeg" alt="Barış"></div>
+      <div class="filmstrip-item"><img src="photo2.jpeg" alt="Barış"></div>
+      <div class="filmstrip-item"><img src="photo3.jpeg" alt="Barış"></div>
+      <div class="filmstrip-item"><img src="photo4.jpeg" alt="Barış"></div>
+      <div class="filmstrip-item"><img src="photo5.jpeg" alt="Barış"></div>
+      <div class="filmstrip-item"><img src="photo6.jpeg" alt="Barış"></div>
+      <div class="filmstrip-item"><img src="photo7.jpeg" alt="Barış"></div>
+      <div class="filmstrip-item"><img src="photo8.jpeg" alt="Barış"></div>
+    </div>
+    <div class="filmstrip-holes bottom">
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+  </div>
+</section>
+
+<div class="neon-divider"></div>
+
+<!-- MUSIC -->
+<section class="music-section reveal">
+  <div class="music-inner">
+    <p class="section-label">Senin İçin Playlist</p>
+    <div class="music-player">
+      <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;">
+        <span id="fp-icon" style="font-size:1.2rem;color:var(--neon-blue);">♪</span>
+        <div style="flex:1;overflow:hidden;">
+          <p id="fp-title" style="font-family:'Cormorant Garamond',serif;font-size:1rem;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">—</p>
+          <p id="fp-artist" style="font-family:'Space Mono',monospace;font-size:0.5rem;color:var(--text-dim);letter-spacing:0.2em;margin-top:0.2rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">şarkı seç</p>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:0.8rem;margin-bottom:1.5rem;">
+        <button onclick="prevTrack()" style="background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:1rem;padding:0.2rem 0.5rem;">◀</button>
+        <button id="fp-playpause" onclick="togglePlay()" style="background:transparent;border:1px solid var(--neon-pink);color:var(--neon-pink);font-family:'Space Mono',monospace;font-size:0.6rem;letter-spacing:0.2em;padding:0.5rem 1.2rem;cursor:pointer;transition:all 0.2s;">▶ ÇAL</button>
+        <button onclick="nextTrack()" style="background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:1rem;padding:0.2rem 0.5rem;">▶▶</button>
+        <input type="range" id="vol-slider" min="0" max="1" step="0.05" value="0.7" oninput="setVol(this.value)" style="flex:1;accent-color:var(--neon-pink);cursor:pointer;">
+        <span style="font-family:'Space Mono',monospace;font-size:0.5rem;color:var(--text-dim);">🔊</span>
+      </div>
+      <ul class="track-list" id="track-list">
+        <li class="track-item" onclick="selectTrack(0)"><span class="track-num">01</span><div class="track-info"><span class="track-name">You're the One</span><span class="track-artist">The Vogues</span></div></li>
+        <li class="track-item" onclick="selectTrack(1)"><span class="track-num">02</span><div class="track-info"><span class="track-name">Toprak Yağmura</span><span class="track-artist">Canozan</span></div></li>
+        <li class="track-item" onclick="selectTrack(2)"><span class="track-num">03</span><div class="track-info"><span class="track-name">Disfruto</span><span class="track-artist">Carla Morrison</span></div></li>
+        <li class="track-item" onclick="selectTrack(3)"><span class="track-num">04</span><div class="track-info"><span class="track-name">I Was Made for Lovin' You</span><span class="track-artist">Kiss</span></div></li>
+        <li class="track-item" onclick="selectTrack(4)"><span class="track-num">05</span><div class="track-info"><span class="track-name">Nothing's Gonna Hurt You Baby</span><span class="track-artist">Cigarettes After Sex</span></div></li>
+        <li class="track-item" onclick="selectTrack(5)"><span class="track-num">06</span><div class="track-info"><span class="track-name">Until I Found You</span><span class="track-artist">Stephen Sanchez</span></div></li>
+        <li class="track-item" onclick="selectTrack(6)"><span class="track-num">07</span><div class="track-info"><span class="track-name">Haykıracak Nefesim Kalmasa Bile</span><span class="track-artist">Ajda Pekkan</span></div></li>
+        <li class="track-item" onclick="selectTrack(7)"><span class="track-num">08</span><div class="track-info"><span class="track-name">Dilerim Ki</span><span class="track-artist">Dolu Kadehi Ters Tut</span></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="neon-divider"></div>
+
+<!-- SEVİYORUM ÇÜNKÜ -->
+<section class="section reveal">
+  <p class="section-label">Seni Seviyorum Çünkü...</p>
+  <div class="love-cards-wrap">
+    <div class="love-card-single" id="loveCardTop">
+      <span class="lc-counter" id="loveCounter">1 / 100</span>
+      <span class="lc-num" id="loveNum">01</span>
+      <p class="lc-text" id="loveText">Beni en iyi sen anlıyorsun.</p>
+      <button class="lc-btn" id="lovePrev" onclick="loveCard(-1)">←</button>
+      <button class="lc-btn lc-btn-next" id="loveNext" onclick="loveCard(1)">→</button>
+    </div>
+  </div>
+</section>
+
+<div class="neon-divider"></div>
+
+<!-- İKİNCİ MESAJ -->
+<section class="message-section reveal">
+  <div class="message-inner">
+    <p class="section-label">Her Koşulda ve Şartta...</p>
+    <blockquote class="message-quote">
+      Hayatımda olduğun için teşekkür ederim bebemm! Son 6 yıldır yanında olup seninle birlikte büyümek, yeni şeyler deneyimlemek, gülmek, ağlamak, sevmek, sevilmek ve daha niceleri sayesinde hayatımın en güzel dönemini geçirdim ve geri kalanında da seninle yaşlanacağımı düşünmek yaşamanın güzel ve keyifli bir yolculuk olacağını hissettiriyor. Bu zamana kadar başardığın onca şey ve dönüştüğün kişiyle gurur duyuyorum ve her zaman yükünü paylaşmak için yanında olacağıma söz veriyorum! İyi ki doğmuşsun ve beni bulmuşsun!
+    </blockquote>
+    <p class="message-sig">— Seninle her evrende, her hayatta ✦</p>
+  </div>
+</section>
+
+<div class="neon-divider"></div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <span class="footer-heart">🖤</span>
+  <p class="footer-text">13.7 milyar yıldır — ve daha nice yıllar</p>
+</footer>
+
+<!-- MODAL -->
+<div class="modal" id="modal" onclick="closeModal()">
+  <img id="modal-img" src="" alt="">
+</div>
+
+<script>
+  // ── GALAXY ──
+  const gc = document.getElementById('galaxy-canvas');
+  const gctx = gc.getContext('2d');
+  const gStars = [];
+  let gAngle = 0;
+
+  for (let i = 0; i < 180; i++) {
+    const arm = Math.floor(Math.random() * 3);
+    const dist = Math.random() * 48 + 4;
+    const spread = (Math.random() - 0.5) * 0.5;
+    const baseAngle = (arm / 3) * Math.PI * 2 + dist * 0.09 + spread;
+    const colors = ['255,45,120', '191,95,255', '0,240,255', '255,215,0', '255,255,255'];
+    gStars.push({
+      dist,
+      angle: baseAngle,
+      size: Math.random() * 1.4 + 0.3,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      alpha: Math.random() * 0.7 + 0.3,
+      twinkle: Math.random() * 0.04 + 0.01,
+      twinkleOffset: Math.random() * Math.PI * 2,
+    });
+  }
+
+  function animGalaxy() {
+    gctx.clearRect(0, 0, 120, 120);
+    gAngle += 0.004;
+    const cx = 60, cy = 60;
+
+    // Center glow
+    const cg = gctx.createRadialGradient(cx, cy, 0, cx, cy, 14);
+    cg.addColorStop(0, 'rgba(255,215,0,0.8)');
+    cg.addColorStop(0.4, 'rgba(255,140,0,0.3)');
+    cg.addColorStop(1, 'rgba(255,45,120,0)');
+    gctx.beginPath();
+    gctx.arc(cx, cy, 14, 0, Math.PI * 2);
+    gctx.fillStyle = cg;
+    gctx.fill();
+
+    gStars.forEach(s => {
+      const a = s.angle + gAngle;
+      const x = cx + Math.cos(a) * s.dist;
+      const y = cy + Math.sin(a) * s.dist * 0.42;
+      const alpha = s.alpha * ((Math.sin(gAngle * 20 + s.twinkleOffset) + 1) / 2 * 0.4 + 0.6);
+      gctx.beginPath();
+      gctx.arc(x, y, s.size, 0, Math.PI * 2);
+      gctx.fillStyle = `rgba(${s.color},${alpha})`;
+      gctx.fill();
+    });
+
+    requestAnimationFrame(animGalaxy);
+  }
+  animGalaxy();
+
+  // ── OVERLAY STARS ──
+  const oc = document.getElementById('overlay-stars');
+  const octx = oc.getContext('2d');
+  let oStars = [];
+
+  function resizeOverlay() {
+    oc.width = window.innerWidth;
+    oc.height = window.innerHeight;
+  }
+
+  function initOverlayStars() {
+    oStars = [];
+    for (let i = 0; i < 120; i++) {
+      oStars.push({
+        x: Math.random() * oc.width,
+        y: Math.random() * oc.height,
+        r: Math.random() * 1.5 + 0.3,
+        alpha: 0,
+        targetAlpha: Math.random() * 0.8 + 0.2,
+        speed: Math.random() * 0.008 + 0.003,
+        fadeIn: true,
+        color: Math.random() > 0.7
+          ? '255,45,120'
+          : Math.random() > 0.5
+            ? '191,95,255'
+            : '255,255,255'
+      });
+    }
+  }
+
+  function animOverlayStars() {
+    if (!document.getElementById('welcome-overlay') ||
+        document.getElementById('welcome-overlay').style.display === 'none') return;
+    octx.clearRect(0, 0, oc.width, oc.height);
+    oStars.forEach(s => {
+      if (s.fadeIn) {
+        s.alpha += s.speed;
+        if (s.alpha >= s.targetAlpha) s.fadeIn = false;
+      } else {
+        s.alpha -= s.speed;
+        if (s.alpha <= 0) {
+          s.fadeIn = true;
+          s.x = Math.random() * oc.width;
+          s.y = Math.random() * oc.height;
+        }
+      }
+      octx.beginPath();
+      octx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      octx.fillStyle = `rgba(${s.color},${s.alpha})`;
+      octx.fill();
+      // Glow
+      octx.beginPath();
+      octx.arc(s.x, s.y, s.r * 2.5, 0, Math.PI * 2);
+      octx.fillStyle = `rgba(${s.color},${s.alpha * 0.15})`;
+      octx.fill();
+    });
+    requestAnimationFrame(animOverlayStars);
+  }
+
+  resizeOverlay();
+  initOverlayStars();
+  animOverlayStars();
+  window.addEventListener('resize', resizeOverlay);
+
+  // ── STARS & SHOOTING STARS ──
+  const canvas = document.getElementById('stars-canvas');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+  let meteors = [];
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+
+  function initStars() {
+    stars = [];
+    for (let i = 0; i < 180; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.1 + 0.2,
+        a: Math.random() * Math.PI * 2,
+        speed: Math.random() * 0.002 + 0.001,
+        color: Math.random() > 0.8
+          ? `rgba(255,45,120,`
+          : Math.random() > 0.5
+            ? `rgba(0,240,255,`
+            : `rgba(255,255,255,`
+      });
+    }
+  }
+
+  function spawnMeteor() {
+    const x = Math.random() * canvas.width;
+    meteors.push({
+      x, y: -10,
+      len: Math.random() * 120 + 60,
+      speed: Math.random() * 6 + 4,
+      angle: Math.PI / 4 + (Math.random() * 0.3 - 0.15),
+      alpha: 1,
+      color: Math.random() > 0.5 ? '255,45,120' : '0,240,255',
+      width: Math.random() * 1.5 + 0.5,
+    });
+  }
+
+  // Spawn meteors periodically
+  setInterval(spawnMeteor, 800);
+  spawnMeteor();
+
+  function animStars() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Draw static stars
+    stars.forEach(s => {
+      s.a += s.speed;
+      const alpha = (Math.sin(s.a) + 1) / 2 * 0.8 + 0.1;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = s.color + alpha + ')';
+      ctx.fill();
+    });
+
+    // Draw meteors
+    meteors.forEach((m, i) => {
+      const dx = Math.cos(m.angle) * m.len;
+      const dy = Math.sin(m.angle) * m.len;
+      const grad = ctx.createLinearGradient(m.x, m.y, m.x - dx, m.y - dy);
+      grad.addColorStop(0, `rgba(${m.color},${m.alpha})`);
+      grad.addColorStop(1, `rgba(${m.color},0)`);
+      ctx.beginPath();
+      ctx.moveTo(m.x, m.y);
+      ctx.lineTo(m.x - dx, m.y - dy);
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = m.width;
+      ctx.stroke();
+
+      // Small glow at head
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, m.width * 1.5, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${m.color},${m.alpha * 0.8})`;
+      ctx.fill();
+
+      m.x += Math.cos(m.angle) * m.speed;
+      m.y += Math.sin(m.angle) * m.speed;
+      m.alpha -= 0.012;
+    });
+
+    // Remove dead meteors
+    meteors = meteors.filter(m => m.alpha > 0 && m.y < canvas.height + 50);
+
+    requestAnimationFrame(animStars);
+  }
+
+  resize();
+  initStars();
+  animStars();
+  window.addEventListener('resize', () => { resize(); initStars(); });
+
+  // ── LOVE CARDS ──
+  const loveReasons = [
+    "Beni en iyi sen anlıyorsun.",
+    "Merhametli bir yüreğin var.",
+    "Bazen aklıma bile gelmeyen şeyleri benim için yapıyorsun.",
+    "Bana değerli hissettiriyorsun.",
+    "Sevdiğin şeyler için mücadele ediyorsun.",
+    "Tüm esprilerime gülüyorsun.",
+    "Doğru hissettiriyorsun.",
+    "Desteğini her zaman yanımda hissediyorum.",
+    "Seninle yüz yüze geldiğim ilk andan beri seni tanıyormuş gibi hissediyorum.",
+    "Sıkışık olsan bile bana her zaman vakit ayırıyorsun.",
+    "Seninle birlikteyken her şeyi unutuyorum.",
+    "Aklının çalışma şekli beni her defasında çok etkiliyor.",
+    "Seninle sessiz kalmaktan da keyif alıyorum.",
+    "Olduğun kişiyle gurur duyuyorum.",
+    "Seninle büyümek harika bir şey.",
+    "Gülerken komik sesler çıkarıyorsun.",
+    "Ciddi ve kritik durumlarda olayları kolayca halletmene bayılıyorum.",
+    "Bir sorun olduğunda kavga edip yıkıcı olmak yerine en hızlı şekilde nasıl durumu ele alıp çözüm odaklı davranıyorsun.",
+    "Her gece senden duyduğum en son şey \"Seni seviyorum\" oluyor.",
+    "Seninle her şey hakkında kritik yapmayı seviyorum.",
+    "Burnunun üstündeki kırmızılık hoşuma gidiyor.",
+    "Geleceğe umutlu bakmamı sağlıyorsun.",
+    "Bana iyi geliyorsun.",
+    "Şarkı söylemene bayılıyorum.",
+    "Verdiğim her şeyi yiyorsun.",
+    "Kürtçe aksanın çok komik.",
+    "Arabada sağ koltukta otururken seni izlemeyi seviyorum.",
+    "Ailene bayılıyorum.",
+    "Su içmeden önce şişeyi kendinden önce bana uzatıyorsun.",
+    "Göz rengin bana dalgalı bir denizi anımsatıyor.",
+    "Sana yaptığım yemekleri kötü olsa bile beni mutlu etmek için yemeye devam ediyorsun.",
+    "Ailene çok düşkünsün.",
+    "Hayvanlara karşı şefkatli olmana bayılıyorum.",
+    "İş yerinde uğraştığın şeylerle çok iyi baş ediyorsun.",
+    "Bıyık bırakınca yeniçerilere benziyorsun.",
+    "Çantamı sana birkaç dakikalığına verdiğimde slaylerken çok tatlı oluyorsun.",
+    "Araba kullanırken açtığın şarkıları seviyorum.",
+    "Bulgarca bir şeyler öğretmeye çalışmanı seviyorum.",
+    "Bulgarca bana öğrettiğin şeylerden sadece bir tanesini hatırlıyorum ama her söylediğimde beni kınaman çok komiğime gidiyor.",
+    "Her akşam yorgun da olsan sesimi duymak için aramanı seviyorum.",
+    "Yaptığın esprileri seviyorum.",
+    "Oyun oynarken içselleştirip sanki kendi başına gelmiş gibi anlatman hoşuma gidiyor.",
+    "Detaylı hareketlerini seviyorum.",
+    "Sen kırmızı ve ben beyaz giydiğimde ketçap mayonez gibi oluyoruz.",
+    "Telefonda ciddi biri aradığında kullandığın resmi ses tonun çok komik geliyor.",
+    "Hevesle bir şeyler anlatmanı dinlemek beni mutlu hissettiriyor.",
+    "Kendimi bile anlamadığım durumlarda beni anlamak için gerçekten çabalıyorsun.",
+    "Güzel bir yer gördüğümde yanımda hep seni arıyorum.",
+    "Hediye verirken verdiğin şeyle ilgili bir sürü açıklama yapman çok tatlı.",
+    "Bir yere gittiğinde çevreyi anlatırken \"Birlikte de geleceğiz\" demen beni mutlu ediyor.",
+    "Sana cilt bakımı yapmaya bayılıyorum.",
+    "Gratis'e girdiğimizde şişelerin altına bakıp \"Bunu da biz yaptık bak kalay kaplama\" demen çok komiğime gidiyor.",
+    "Şapka takınca Snoopy'e benziyorsun.",
+    "Israrla her yaz bana \"Sana yüzmeyi öğreteceğim\" diyip yüzme bildiğimi fark ettiğinde \"Bak nasıl öğrendin\" diye övünüyorsun.",
+    "Yemeğe gittiğimizde ve özellikle açsan tüm menüyü sipariş etmeye çalışıp sonra çok şişince ağlaşıyorsun.",
+    "Sarıldığımızda kalbinin sesini duymayı seviyorum.",
+    "Ellerinin şeklini seviyorum.",
+    "Fotoğraf çekilirken beni kendine çekmeni seviyorum.",
+    "Gelecekle ilgili konuşurken \"BİZ\" demene bayılıyorum.",
+    "Yanında güvende hissediyorum.",
+    "Aşırı güldüğün zaman sesin inceliyor.",
+    "İhtiyacı olan herkese yardım ediyorsun ve bunu kişisel çıkar gözetmeden yapıyorsun.",
+    "Duygusal biri olmanı seviyorum.",
+    "Beni destekleme şeklin hoşuma gidiyor.",
+    "Seninle tanışmamız bu kadar küçük bir ihtimalken beni buldun.",
+    "Oje sürdüğüm her seferde dikkatle inceleyip iltifat etmeni seviyorum.",
+    "Gülerken gözlerin kısılıyor.",
+    "Girdiğin her ortamda kendini sevdirmeyi başarıyorsun.",
+    "Kendi kokuna bayılıyorum.",
+    "Birlikte konuşup çözemeyeceğimiz hiçbir sorunumuz olmuyor.",
+    "Beni şanslı hissettiriyorsun.",
+    "Seninle birlikte her yerde yaşayabileceğimi, en azından bir deneyebileceğimizi düşünüyorum.",
+    "Çok düz bir şey desem bile alt mesajı alıyorsun.",
+    "Seninle dedikodu yapmak çok zevkli.",
+    "Ailene gerçekten bayılıyorum.",
+    "Yaratıcı birisin sadece istemen lazım.",
+    "İyi bir dinleyicisin.",
+    "Beni seviyorsun.",
+    "Her sabah \"günaydınnnnnnn bebemmm\" mesajını görünce günüm başlıyor.",
+    "Her şey mümkün olabilirmiş gibi hissettiriyorsun.",
+    "Bana evim olduğunu hissettiriyorsun.",
+    "Zeki biri olmanı seviyorum.",
+    "Seninle her şeyi paylaşabiliyorum.",
+    "Aramızdaki iletişim hoşuma gidiyor.",
+    "Kişiliğini seviyorum.",
+    "Kişisel kararlarıma ve sınırlarıma her zaman saygılısın.",
+    "Özgüvenine resmen bayılıyorum.",
+    "Analitik zekan çok etkileyici ve zevklerini beğeniyorum.",
+    "Savaşırken kazanmama izin veriyorsun.",
+    "Anlattığım her şeyi tam olarak anlamanı istediğim şekilde anlıyorsun.",
+    "Gelecekle ilgili planlarımızı iple çekiyorum.",
+    "Seninle çocuklaşmayı seviyorum.",
+    "Yediğin her şeyi canım çeker diye bana denettirmeye çalışıyorsun.",
+    "Gerçekten iyi bir insansın.",
+    "İstediğinde gerçekten romantik birisin.",
+    "Bana her şeyi anlatmanı seviyorum.",
+    "Telepatik güçlerle anlaşabiliyoruz.",
+    "Bunca zamandır hayatımda olman bana çok şey kattı ve her geçen gün birlikte büyüyoruz.",
+    "Her seferinde beni eve bırakmanı seviyorum.",
+    "Gözümü gönlümü mutlu ediyorsun.",
+    "You're the one. 🖤",
+  ];
+
+  let loveIdx = 0;
+
+  function updateLoveCard(dir) {
+    const textEl = document.getElementById('loveText');
+    const numEl  = document.getElementById('loveNum');
+    const counter = document.getElementById('loveCounter');
+    textEl.classList.add('flip-out');
+    setTimeout(() => {
+      loveIdx = (loveIdx + dir + loveReasons.length) % loveReasons.length;
+      textEl.textContent = loveReasons[loveIdx];
+      numEl.textContent  = String(loveIdx + 1).padStart(2, '0');
+      counter.textContent = `${loveIdx + 1} / ${loveReasons.length}`;
+      textEl.classList.remove('flip-out');
+      textEl.classList.add('flip-in');
+      setTimeout(() => textEl.classList.remove('flip-in'), 300);
+    }, 200);
+  }
+
+  function loveCard(dir) { updateLoveCard(dir); }
+
+  // Swipe support
+  let lcTouchX = 0;
+  const lcEl = document.getElementById('loveCardTop');
+  if (lcEl) {
+    lcEl.addEventListener('touchstart', e => { lcTouchX = e.touches[0].clientX; });
+    lcEl.addEventListener('touchend', e => {
+      const diff = lcTouchX - e.changedTouches[0].clientX;
+      if (Math.abs(diff) > 40) loveCard(diff > 0 ? 1 : -1);
+    });
+  }
+
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) e.target.classList.add('visible');
+    });
+  }, { threshold: 0.15 });
+  reveals.forEach(r => observer.observe(r));
+
+  // ── GALLERY MODAL ──
+  document.querySelectorAll('.gallery-item img').forEach(img => {
+    img.addEventListener('click', () => {
+      document.getElementById('modal-img').src = img.src;
+      document.getElementById('modal').classList.add('active');
+    });
+  });
+
+  function closeModal() {
+    document.getElementById('modal').classList.remove('active');
+  }
+  // ── MUSIC ──
+  const tracks = [
+    { title: "You're the One",                    artist: 'The Vogues',              src: 'Youre_the_One.mp3' },
+    { title: 'Toprak Yağmura',                    artist: 'Canozan',                 src: 'Toprak_Yagmura.mp3' },
+    { title: 'Disfruto',                          artist: 'Carla Morrison',           src: 'Disfruto.mp3' },
+    { title: "I Was Made for Lovin' You",         artist: 'Kiss',                    src: 'Kiss_Lovin_You.mp3' },
+    { title: "Nothing's Gonna Hurt You Baby",     artist: 'Cigarettes After Sex',    src: 'Nothings_Gonna_Hurt_You.mp3' },
+    { title: 'Until I Found You',                 artist: 'Stephen Sanchez',         src: 'Until_I_Found_You.mp3' },
+    { title: 'Haykıracak Nefesim Kalmasa Bile',  artist: 'Ajda Pekkan',             src: 'Haykıracak_Nefesim.mp3' },
+    { title: 'Dilerim Ki',                        artist: 'Dolu Kadehi Ters Tut',    src: 'Dilerim_Ki.mp3' },
+  ];
+
+  const audio = new Audio();
+  audio.loop = true;
+  audio.volume = 0.7;
+  audio.src = tracks[0].src;
+  let currentTrack = 0;
+  let isPlaying = false;
+
+  // İlk track bilgisini göster
+  document.getElementById('fp-title').textContent  = tracks[0].title;
+  document.getElementById('fp-artist').textContent = tracks[0].artist;
+  document.querySelectorAll('.track-item')[0].style.borderLeft = '2px solid var(--neon-pink)';
+  document.querySelectorAll('.track-item')[0].style.paddingLeft = '0.5rem';
+  document.querySelectorAll('.track-item')[0].querySelector('.track-num').style.color = 'var(--neon-pink)';
+
+  // Karşılama overlay'e dokununca müziği başlat
+  document.getElementById('welcome-overlay').addEventListener('click', function() {
+    audio.play().then(() => {
+      isPlaying = true;
+      document.getElementById('fp-playpause').textContent = '❚❚ DUR';
+      document.getElementById('fp-icon').style.animation = 'heartbeat 1.5s infinite';
+    }).catch(() => {});
+    // Overlay'i kapat
+    this.style.opacity = '0';
+    setTimeout(() => this.style.display = 'none', 1000);
+  });
+
+  function selectTrack(idx) {
+    currentTrack = idx;
+    const t = tracks[idx];
+    document.getElementById('fp-title').textContent  = t.title;
+    document.getElementById('fp-artist').textContent = t.artist;
+    document.querySelectorAll('.track-item').forEach((el, i) => {
+      el.style.borderLeft  = i === idx ? '2px solid var(--neon-pink)' : 'none';
+      el.style.paddingLeft = i === idx ? '0.5rem' : '0';
+      el.querySelector('.track-num').style.color = i === idx ? 'var(--neon-pink)' : '';
+    });
+    audio.src = t.src;
+    audio.load();
+    if (isPlaying) audio.play().catch(() => {});
+  }
+
+  function togglePlay() {
+    if (isPlaying) {
+      audio.pause();
+      isPlaying = false;
+      document.getElementById('fp-playpause').textContent = '▶ ÇAL';
+      document.getElementById('fp-icon').style.animation = 'none';
+    } else {
+      audio.play().then(() => {
+        isPlaying = true;
+        document.getElementById('fp-playpause').textContent = '❚❚ DUR';
+        document.getElementById('fp-icon').style.animation = 'heartbeat 1.5s infinite';
+      }).catch(() => {});
+    }
+  }
+
+  function nextTrack() {
+    selectTrack((currentTrack + 1) % tracks.length);
+  }
+
+  function prevTrack() {
+    selectTrack((currentTrack - 1 + tracks.length) % tracks.length);
+  }
+
+  function setVol(v) { audio.volume = parseFloat(v); }
+</script>
+</body>
+</html>
